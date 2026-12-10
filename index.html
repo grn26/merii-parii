@@ -84,6 +84,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .st .ring{fill:none;stroke:var(--rose);stroke-width:.5;opacity:0;transition:opacity .6s}
 .st.seen .ring{opacity:1}
 .st.dim .core{fill:#a99ccc}
+.names{font-family:Kalam,cursive;font-size:8.2px;font-weight:700;fill:var(--pink);opacity:0;transition:opacity 2.4s ease}
+.names .amp{fill:var(--gold);font-size:6.5px}
+.cname{font:300 2.9px Mukta,sans-serif;fill:var(--soft);letter-spacing:.12px;opacity:0;transition:opacity 2.4s ease .8s}
+.names.on{opacity:.95}.cname.on{opacity:.9}
 .lab{fill:var(--ink);font:400 3.1px Mukta,sans-serif;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(20,11,61,.7);stroke-width:.8px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
 #top{position:absolute;top:calc(var(--top) + 62px);left:0;right:0;text-align:center;padding:0 16px}
@@ -125,7 +129,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .grid button{display:block;width:100%;border:0;padding:0;margin:0 0 8px;border-radius:14px;overflow:hidden;break-inside:avoid;background:#2a1766}
 .grid img{width:100%;display:block}
 .count{font-size:15px;color:var(--soft);margin:4px 0 16px}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+.dots i.on{background:var(--pink);transform:scale(1.4)}
+.swipe{text-align:center;font-size:13px;color:var(--soft);margin:12px 0 0}
+.wrap{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+.wrap.outL{transform:translateX(-40px);opacity:0}.wrap.outR{transform:translateX(40px);opacity:0}
+.wrap.inL{transform:translateX(40px);opacity:0;transition:none}.wrap.inR{transform:translateX(-40px);opacity:0;transition:none}
 .nav button{background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-size:16px}
 .nav button:disabled{opacity:.3}
 .chat{max-width:340px;margin:0 0 20px;background:rgba(10,6,30,.55);border-radius:20px;padding:14px}
@@ -164,7 +175,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <p class="note" id="cafter"></p>
     <div id="cphotos"></div>
     <p class="count" id="ccount"></p>
-    <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+    <div class="nav"><button id="prev">← Back</button><div class="dots" id="dots"></div><button id="next">Next →</button></div>
+    <p class="swipe">swipe left or right to move between stars</p>
   </div>
 </section>
 
@@ -370,6 +382,8 @@ CH.forEach((c,i) => {
     <text class="lab" x="${p.x}" y="${ly}">${esc(c.label)}</text></g>`;
   CH[i].col = col;
 });
+html += `<text class="names" x="50" y="44" text-anchor="middle">Alok <tspan class="amp">&amp;</tspan> Jenisha</text>
+  <text class="cname" x="50" y="113" text-anchor="middle">the Merii Parii constellation · first seen Nov 18, 2024</text>`;
 $('svg').innerHTML = html;
 
 let seen = new Set();
@@ -386,6 +400,7 @@ function reveal(){
     if(i>0 && !c.wait) $('l'+(i-1)).classList.add('drawn');
   }, 900 + i*step));
   setTimeout(() => { $('l'+(N-1)).classList.add('drawn'); $('l'+N).classList.add('drawn'); }, 900 + (N+1)*step);
+  setTimeout(() => document.querySelectorAll('.names,.cname').forEach(e => e.classList.add('on')), 1500 + (N+1)*step);
 }
 
 const tfmt = tz => new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date());
@@ -469,7 +484,7 @@ $('moon').addEventListener('click', e => { e.stopPropagation(); const r = $('moo
 let toasted = false;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 5200); }
 let cur = 0, lbList = [], lbI = 0;
-function open(i){
+function fill(i){
   cur = i; const c = CH[i];
   $('chip').textContent = c.label; $('chip').style.background = c.col;
   $('cmeta').textContent = c.date;
@@ -497,6 +512,7 @@ function open(i){
   $('prev').disabled = i === 0; $('next').disabled = i === N;
   $('sheet').classList.add('open'); $('shade').classList.add('on'); $('hint').style.opacity = 0;
   $('sheet').scrollTop = 0;
+  $('dots').innerHTML = CH.map((_,k) => `<i class="${k===i?'on':''}"></i>`).join('');
   if(!c.wait) markSeen(i);
   const cr = $('chip').getBoundingClientRect();
   if(c.wait) setTimeout(() => burst(innerWidth/2, innerHeight*.6, 8), 600);
@@ -512,8 +528,28 @@ CH.forEach((c,i) => {
   s.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(i); } });
 });
 $('close').onclick = close; $('shade').onclick = close;
-$('prev').onclick = () => cur > 0 && open(cur-1);
-$('next').onclick = () => cur < N && open(cur+1);
+let busy = false;
+function open(i, dir){
+  const w = document.querySelector('#sheet .wrap');
+  if(!dir || !$('sheet').classList.contains('open') || reduce){ fill(i); return; }
+  if(busy) return; busy = true;
+  w.classList.add(dir > 0 ? 'outL' : 'outR');
+  setTimeout(() => {
+    fill(i);
+    w.classList.remove('outL','outR'); w.classList.add(dir > 0 ? 'inL' : 'inR');
+    void w.offsetWidth;
+    w.classList.remove('inL','inR'); busy = false;
+  }, 300);
+}
+$('prev').onclick = () => cur > 0 && open(cur-1, -1);
+$('next').onclick = () => cur < N && open(cur+1, 1);
+let sx = null, sy = null;
+$('sheet').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+$('sheet').addEventListener('touchend', e => {
+  if(sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.6){ dx < 0 ? $('next').click() : $('prev').click(); }
+}, {passive:true});
 $('cphotos').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   lbList = CH[cur].photos; lbI = +b.dataset.k; showLb();
