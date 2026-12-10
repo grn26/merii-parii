@@ -96,17 +96,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #top .hand{font-size:clamp(28px,8vw,38px);margin:0;line-height:1.15;color:var(--pink)}
 #top .days{font-size:15px;color:var(--soft);margin:2px 0 0}
 #clocks{font-variant-numeric:tabular-nums;white-space:nowrap}
+#home{position:absolute;left:14px;bottom:calc(var(--bot) + 20px);background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--soft);font-family:Kalam,cursive}
 #mus{position:absolute;right:14px;bottom:calc(var(--bot) + 20px);background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--soft)}
  #moon{position:absolute;right:20px;top:calc(var(--top) + 150px);width:34px;height:34px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 38% 35%,#fffdf0 0%,#f4ecd0 55%,#d9cfae 100%);box-shadow:0 0 18px 6px rgba(255,246,214,.35),0 0 50px 14px rgba(255,246,214,.12)}
 #moon::before,#moon::after{content:"";position:absolute;border-radius:50%;background:rgba(170,160,130,.35)}
 #moon::before{width:7px;height:7px;left:9px;top:16px}#moon::after{width:5px;height:5px;left:20px;top:9px}
 #gopen{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 58px);border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-size:17px;font-weight:600;color:#1a0d45;background:linear-gradient(90deg,#ffd166,#ff9ec0);white-space:nowrap;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
-#hint{position:absolute;bottom:calc(var(--bot) + 20px);left:0;right:0;text-align:center;font-size:16px;color:var(--ink);transition:opacity 1s;font-family:Kalam,cursive}
+#hint{pointer-events:none;position:absolute;bottom:calc(var(--bot) + 20px);left:0;right:0;text-align:center;font-size:16px;color:var(--ink);transition:opacity 1s;font-family:Kalam,cursive}
 </style>
 <div id="stage">
   <div id="top"><p class="hand">Two years of us</p><p class="days" id="days"></p><p class="days" id="clocks"></p></div>
   <button id="mus" aria-label="Music on or off">♪ music on</button>
+  <button id="home" aria-label="Back to the first page">← Merii parii</button>
   <div id="heart"><svg viewBox="-6 -4 112 112" id="svg" role="img" aria-label="Heart-shaped constellation of our memories"></svg></div>
   <button id="moon" aria-label="The moon"></button>
   <button id="gopen">Play our little game</button>
@@ -485,6 +487,7 @@ function musicStart(){
 }
 $('mus').onclick = e => { e.stopPropagation(); mOn = !mOn; $('mus').textContent = mOn ? '♪ music on' : '♪ music off'; if(mOn) musicStart(); };
 $('look').onclick = () => { reveal(); musicStart(); };
+$('home').onclick = e => { e.stopPropagation(); close(); $('stage').classList.remove('on'); $('intro').classList.remove('gone'); };
 
 
 const HEARTS = ['💗','🩷','❤️'];
@@ -510,9 +513,8 @@ setInterval(() => {
   heart(20 + Math.random()*(innerWidth-40), innerHeight*.9, {dy: innerHeight*.5, t: 6, sz: 14, spread: 60, ch: Math.random()<.5?'🤍':'🩷'});
 }, 3800);
 $('stage').addEventListener('click', e => {
-  if(e.target.closest('.st') || e.target.closest('#gopen') || e.target.closest('#mus') || e.target.closest('#moon')) return;
-  if(shoot && shoot.hx !== undefined && Math.hypot(e.clientX - shoot.hx, e.clientY - shoot.hy) < 90){ shoot = null; burst(e.clientX, e.clientY, 8); toast('You caught a shooting star. Make a wish.'); return; }
-  burst(e.clientX, e.clientY, 5);
+  if(e.target.closest('.st') || e.target.closest('#gopen') || e.target.closest('#mus') || e.target.closest('#moon') || e.target.closest('#home')) return;
+  if(shoot && shoot.hx !== undefined && Math.hypot(e.clientX - shoot.hx, e.clientY - shoot.hy) < 90){ shoot = null; toast('You caught a shooting star. Make a wish.'); return; }
 });
 $('look').addEventListener('click', e => burst(e.clientX, e.clientY, 10));
 
@@ -611,8 +613,6 @@ function showPinky(){
 }
 function close(){
   $('sheet').classList.remove('open'); $('shade').classList.remove('on');
-  const all = CH.every((c,i) => c.wait || seen.has(i));
-  if(all && !toasted){ toasted = true; setTimeout(() => { toast("You found every star in our sky. The only one left is the one where I'm next to you."); burst(innerWidth/2, innerHeight/2, 14); }, 700); }
 }
 CH.forEach((c,i) => {
   const s = $('s'+i);
