@@ -77,6 +77,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .ln.drawn{stroke-dashoffset:0}
 .ln.wait{stroke:var(--rose);stroke-dasharray:.9 1.7!important;stroke-dashoffset:0;opacity:0;transition:opacity 2s ease}
 .ln.wait.drawn{opacity:.9}
+.ln.whole{stroke:var(--pink)!important;stroke-dasharray:none!important;stroke-width:.6;opacity:1!important;transition:all 1.6s ease}
+.st.whole .core{fill:var(--gold)!important;transition:fill 1.2s}.st.whole .halo{fill:var(--pink)!important;opacity:.45}
 .st{cursor:pointer;opacity:0;transition:opacity 1s ease}
 .st.lit{opacity:1}
 .st .halo{opacity:.3;transform-box:fill-box;transform-origin:center;animation:pulse 3.4s ease-in-out infinite}
@@ -128,6 +130,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(min-width:640px){.grid{columns:3}}
 .grid button{display:block;width:100%;border:0;padding:0;margin:0 0 8px;border-radius:14px;overflow:hidden;break-inside:avoid;background:#2a1766}
 .grid img{width:100%;display:block}
+.hold{display:flex;flex-direction:column;align-items:center;margin:4px 0 22px}
+#holdbtn{position:relative;width:150px;height:150px;border:0;padding:0;background:none;touch-action:none;-webkit-touch-callout:none;--p:0}
+#holdbtn svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#holdbtn .track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}
+#holdbtn .prog{fill:none;stroke:var(--pink);stroke-width:5;stroke-linecap:round}
+.hstar{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;transform:translate(-50%,-50%) scale(calc(.8 + var(--p)*.5));background:radial-gradient(circle,#fff7e8 0%,#ffd166 45%,rgba(255,93,143,.0) 72%);opacity:calc(.35 + var(--p)*.65);box-shadow:0 0 calc(10px + var(--p)*50px) calc(var(--p)*18px) rgba(255,209,102,.55)}
+.holdmsg{font-family:Kalam,cursive;font-size:19px;color:var(--pink);margin:10px 0 0;text-align:center}
+.gb2{margin-top:12px;border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--rose),#ff8a5b)}
 .count{font-size:15px;color:var(--soft);margin:4px 0 16px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 .dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
@@ -266,6 +276,33 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="gstats"><span id="gh">💗 0</span><span>🏠</span><div class="gtrack"><div id="gbar"></div></div><span>💗</span><span id="gp">📸 0/4</span></div>
   <div id="gwrap"><canvas id="gc"></canvas><div class="gsign" id="sg1">San Marcos</div><div class="gsign" id="sg2" data-end>Seattle</div><img class="gface" id="fa" src="img/face_a.png" alt=""><img class="gface" id="fj" src="img/face_j.png" alt=""><div id="gpic"><img alt=""></div><div id="goops">oops!</div><div id="gplane"><svg viewBox="0 0 40 16" width="96" height="38" shape-rendering="crispEdges"><rect x="4" y="6" width="30" height="5" fill="#fff"/><rect x="32" y="7" width="5" height="3" fill="#fff"/><rect x="14" y="1" width="6" height="6" fill="#e6ecff"/><rect x="14" y="10" width="6" height="5" fill="#e6ecff"/><rect x="4" y="2" width="4" height="5" fill="#ff5d8f"/><rect x="10" y="7" width="20" height="1" fill="#3d8bfd"/><rect x="0" y="8" width="2" height="2" fill="#ff9ec0"/></svg><p></p></div><div id="ggold">Golden heart</div><div id="gcard"></div><div class="say" id="gs1"></div><div class="say her" id="gs2"></div><div id="gview"><img alt=""><p>tap to close</p></div></div>
 </div>
+
+<style>
+#pinky{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,30,.6);opacity:0;pointer-events:none;transition:opacity .5s}
+#pinky.on{opacity:1;pointer-events:auto}
+.pkcard{background:linear-gradient(180deg,#2b1468,#1a0d45);border-radius:26px;padding:22px 18px 18px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pkcard h3{font-family:Kalam,cursive;font-size:30px;color:var(--pink);margin:0 0 4px;font-weight:700}
+#pkarea{position:relative;height:150px;margin:6px 0 4px;overflow:hidden}
+.hand{position:absolute;top:30px;width:46%;height:90px;touch-action:none}
+.hand svg{width:100%;height:100%;overflow:visible}
+#pkhis{left:0}#pkher{right:0;cursor:grab;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#pkher:active{transition:none}
+.hn{position:absolute;left:0;bottom:-22px;font-size:14px;color:var(--soft);width:100%;text-align:center}
+#pkmsg{font-family:Kalam,cursive;font-size:20px;line-height:1.35;color:var(--ink);margin:26px 0 14px;min-height:54px}
+#pinky.done #pkmsg{color:var(--gold)}
+#pkclose{background:rgba(255,255,255,.12);border:0;border-radius:999px;padding:10px 22px;min-height:44px;font-size:16px}
+</style>
+<div id="pinky" role="dialog" aria-label="Pinky promise">
+  <div class="pkcard">
+    <h3>Pinky promise?</h3>
+    <div id="pkarea">
+      <div class="hand" id="pkhis"><svg viewBox="0 0 170 90"><rect x="0" y="22" width="92" height="58" rx="26" fill="#c98d5e"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#b37a4f"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#b37a4f"/><path d="M78 30 C110 26 140 20 158 30 C166 35 162 48 152 46 C134 42 110 46 86 50Z" fill="#c98d5e"/></svg><span class="hn">Alok</span></div>
+      <div class="hand" id="pkher"><svg viewBox="0 0 170 90"><g transform="translate(170,0) scale(-1,1)"><rect x="0" y="22" width="92" height="58" rx="26" fill="#e0a982"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#cc9370"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#cc9370"/><path d="M78 44 C110 40 140 34 158 44 C166 49 162 62 152 60 C134 56 110 60 86 64Z" fill="#e0a982"/></g></svg><span class="hn">you</span></div>
+    </div>
+    <p id="pkmsg">Drag your pinky to mine</p>
+    <button id="pkclose">Back to our sky</button>
+  </div>
+</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <script>
@@ -302,7 +339,7 @@ const CH = [
   {label:"2 years", date:"November 18, 2026", title:"Two years",
    note:"Two years of good mornings across time zones, three trips to Seattle, and a whole sky of us. I'd choose you in every one of them. Ma timilai dherai maya garchhu, merii parii 💗", photos:[3,15,22,29]},
   {label:"Next", date:"Soon", title:"The star that's waiting", wait:true,
-   note:"This one stays dim until I see you again. When I book my next trip, it lights up, and our heart finally closes. Parkhi basa hai, mayaluu 💕", photos:[]}
+   note:"This one was supposed to stay dim until I see you again. But you don't have to wait. Hold it, and our heart closes. Parkhi basa hai, mayaluu 💕", photos:[]}
 ];
 const COL = ['#3d8bfd','#fff7e8','#ef3e45','#3ccf91','#ffd166'];
 
@@ -401,6 +438,7 @@ function reveal(){
   }, 900 + i*step));
   setTimeout(() => { $('l'+(N-1)).classList.add('drawn'); $('l'+N).classList.add('drawn'); }, 900 + (N+1)*step);
   setTimeout(() => document.querySelectorAll('.names,.cname').forEach(e => e.classList.add('on')), 1500 + (N+1)*step);
+  if(whole) setTimeout(() => makeWhole(false), 1000 + (N+1)*step);
 }
 
 const tfmt = tz => new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date());
@@ -495,6 +533,12 @@ function fill(i){
   if(c.chat){
     ex.innerHTML = `<div class="snap"><div class="sh"><span class="sbk">‹</span><div class="sav">J</div><div><p class="snm">${esc(c.chat.name)}</p><p class="ssb">${esc(c.chat.sub)}</p></div></div><div class="sbody"><p class="sme">ME</p><p class="smsg">${esc(c.chat.msg)}</p></div><div class="sft"><span class="scam"></span><span class="sin">Send a chat</span></div></div>`;
   }
+  if(c.wait){
+    ex.innerHTML = whole
+      ? `<div class="hold"><p class="holdmsg">You already lit it. Our heart is whole now.</p><button class="gb2" id="pinkyagain">Pinky promise again</button></div>`
+      : `<div class="hold"><button id="holdbtn" aria-label="Press and hold to light the star"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="prog" id="holdprog"/></svg><span class="hstar"></span></button><p class="holdmsg" id="holdtxt">Press and hold the star</p></div>`;
+    setTimeout(bindHold, 0);
+  }
   if(c.calls){
     ex.innerHTML = `<div class="calls">
       <div><i style="background:#3ccf91">✆</i><span><b>Professor</b><small>Our first call · phone</small></span><span class="d">~3-4 min</span></div>
@@ -516,6 +560,56 @@ function fill(i){
   if(!c.wait) markSeen(i);
   const cr = $('chip').getBoundingClientRect();
   if(c.wait) setTimeout(() => burst(innerWidth/2, innerHeight*.6, 8), 600);
+}
+let whole = false;
+try { whole = localStorage.getItem('oursky-whole') === '1'; } catch(e) {}
+function bindHold(){
+  const again = $('pinkyagain'); if(again) again.onclick = () => { close(); setTimeout(showPinky, 600); };
+  const b = $('holdbtn'); if(!b) return;
+  const prog = $('holdprog'), C = 2*Math.PI*52; prog.style.strokeDasharray = C; prog.style.strokeDashoffset = C;
+  let p = 0, down = false, raf2 = null, last2 = 0, done = false, buzz = 0;
+  const tick2 = t => {
+    const dt = last2 ? (t - last2)/1000 : 0; last2 = t;
+    p = Math.max(0, Math.min(1, p + (down ? dt/2.6 : -dt/1.2)));
+    prog.style.strokeDashoffset = C*(1-p);
+    b.style.setProperty('--p', p.toFixed(3));
+    if(down && navigator.vibrate && t - buzz > 260){ buzz = t; try{ navigator.vibrate(8); }catch(e){} }
+    $('holdtxt').textContent = p > .02 ? (p < .5 ? 'Keep holding…' : p < .9 ? 'Almost…' : 'Don\'t let go…') : 'Press and hold the star';
+    if(p >= 1 && !done){ done = true; complete(); return; }
+    if(p > 0 || down) raf2 = requestAnimationFrame(tick2); else { raf2 = null; last2 = 0; }
+  };
+  const start = e => { e.preventDefault(); down = true; if(!raf2){ last2 = 0; raf2 = requestAnimationFrame(tick2); } };
+  const stop = () => { down = false; };
+  b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+function makeWhole(anim){
+  whole = true; try { localStorage.setItem('oursky-whole','1'); } catch(e) {}
+  $('s'+N).classList.add('whole'); $('l'+(N-1)).classList.add('whole'); $('l'+N).classList.add('whole');
+  const lab = $('s'+N).querySelector('.lab'); if(lab) lab.textContent = 'Us';
+  if(anim){ const r = $('s'+N).getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 14); }
+}
+function complete(){
+  close();
+  setTimeout(() => { makeWhole(true); toast('Our heart is whole now. And soon, so are we.'); }, 650);
+  setTimeout(showPinky, 4400);
+}
+function showPinky(){
+  const pk = $('pinky'), mine = $('pkher'); pk.classList.add('on'); pk.classList.remove('done');
+  mine.style.transform = ''; $('pkmsg').textContent = 'Drag your pinky to mine';
+  let sx2 = null, x0 = 0, done = false;
+  const box = () => $('pkarea').getBoundingClientRect();
+  mine.onpointerdown = e => { if(done) return; sx2 = e.clientX; x0 = 0; mine.setPointerCapture(e.pointerId); };
+  mine.onpointermove = e => {
+    if(sx2 === null || done) return;
+    const max = box().width*.34, dx = Math.max(-max, Math.min(0, e.clientX - sx2)); x0 = dx;
+    mine.style.transform = `translateX(${dx}px)`;
+    if(-dx >= max*.92){ done = true; sx2 = null; mine.style.transform = `translateX(${-max}px)`; pk.classList.add('done');
+      $('pkmsg').textContent = 'Promise made. Every trip, I\'ll come running.';
+      const r = box(); burst(r.left + r.width/2, r.top + r.height*.45, 16); if(navigator.vibrate) try{ navigator.vibrate([20,40,20]); }catch(e){} }
+  };
+  mine.onpointerup = mine.onpointercancel = () => { if(!done){ sx2 = null; mine.style.transform = ''; } };
+  $('pkclose').onclick = () => pk.classList.remove('on');
 }
 function close(){
   $('sheet').classList.remove('open'); $('shade').classList.remove('on');
