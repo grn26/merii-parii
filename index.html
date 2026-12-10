@@ -94,6 +94,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .wtxt{font-family:Kalam,cursive;font-size:4.3px;fill:var(--star);pointer-events:none}
 .wtxt tspan{opacity:0;transition:opacity 1.4s ease var(--d,0s)}
 .wtxt.on tspan{opacity:.95}
+.wtxt.out tspan{opacity:0;transition:opacity 2.4s ease 0s}
 .wtxt.on{filter:drop-shadow(0 0 1.2px rgba(255,209,102,.7))}
 .names.on{opacity:.95}.cname.on{opacity:.9}
 .beacon{fill:none;stroke:var(--gold);stroke-width:.5;opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
@@ -609,7 +610,8 @@ function makeWhole(anim){
 function complete(){
   close();
   setTimeout(() => { makeWhole(true); }, 650);
-  setTimeout(() => document.querySelectorAll('.wtxt').forEach(e => e.classList.add('on')), 1900);
+  setTimeout(() => document.querySelectorAll('.wtxt').forEach(e => { e.classList.remove('out'); e.classList.add('on'); }), 1900);
+  setTimeout(() => document.querySelectorAll('.wtxt').forEach(e => e.classList.add('out')), 13900);
   setTimeout(showPinky, 7600);
 }
 function showPinky(){
