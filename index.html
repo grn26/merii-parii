@@ -89,7 +89,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .names{font-family:Kalam,cursive;font-size:8.2px;font-weight:700;fill:var(--pink);opacity:0;transition:opacity 2.4s ease}
 .names .amp{fill:var(--gold);font-size:6.5px}
 .cname{font:300 2.9px Mukta,sans-serif;fill:var(--soft);letter-spacing:.12px;opacity:0;transition:opacity 2.4s ease .8s}
+.ndate{font:400 3.4px Mukta,sans-serif;letter-spacing:.5px;fill:var(--gold);opacity:0;transition:opacity 2.4s ease .5s}
+.ndate.on{opacity:.9}
+.wtxt{font-family:Kalam,cursive;font-size:4.3px;fill:var(--star);pointer-events:none}
+.wtxt tspan{opacity:0;transition:opacity 1.4s ease var(--d,0s)}
+.wtxt.on tspan{opacity:.95}
+.wtxt.on{filter:drop-shadow(0 0 1.2px rgba(255,209,102,.7))}
 .names.on{opacity:.95}.cname.on{opacity:.9}
+.beacon{fill:none;stroke:var(--gold);stroke-width:.5;opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+.starttag{fill:var(--gold);font:600 2.9px Mukta,sans-serif;text-anchor:middle;pointer-events:none;opacity:0;transition:opacity .8s}
+.st.start.lit .beacon{animation:beacon 1.8s ease-out infinite}
+.st.start.lit .starttag{opacity:1;animation:tagbob 2s ease-in-out infinite}
+@keyframes beacon{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes tagbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8px)}}
 .lab{fill:var(--ink);font:400 3.1px Mukta,sans-serif;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(20,11,61,.7);stroke-width:.8px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
 #top{position:absolute;top:calc(var(--top) + 62px);left:0;right:0;text-align:center;padding:0 16px}
@@ -112,7 +124,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div id="heart"><svg viewBox="-6 -4 112 112" id="svg" role="img" aria-label="Heart-shaped constellation of our memories"></svg></div>
   <button id="moon" aria-label="The moon"></button>
   <button id="gopen">Play our little game</button>
-  <p id="hint">Tap a star</p>
+  <p id="hint">Start at Nepal, then follow the heart</p>
 </div>
 
 <style>
@@ -215,7 +227,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @keyframes rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% - var(--dy,120px))) scale(.9) rotate(var(--r,0deg))}}
 .big{position:absolute;left:50%;top:50%;font-size:110px;transform:translate(-50%,-50%) scale(0);animation:pop .9s ease forwards}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}60%{transform:translate(-50%,-50%) scale(.95)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
-#toast{position:fixed;left:50%;bottom:calc(var(--bot) + 70px);transform:translate(-50%,30px);opacity:0;z-index:9;max-width:min(90vw,380px);background:rgba(255,93,143,.95);color:#fff;border-radius:20px;padding:14px 18px;text-align:center;font-family:Kalam,cursive;font-size:19px;line-height:1.35;transition:all .6s ease;pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(var(--top) + 150px);transform:translate(-50%,8px);opacity:0;z-index:9;width:min(86vw,360px);text-align:center;font-family:Kalam,cursive;font-size:20px;line-height:1.35;color:var(--star);text-shadow:0 0 12px rgba(255,209,102,.55),0 0 2px rgba(0,0,0,.4);transition:all .9s ease;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 
@@ -418,12 +430,16 @@ CH.forEach((c,i) => {
     <circle class="halo" cx="${p.x}" cy="${p.y}" r="${big*2.3}" fill="${col}"/>
     <circle class="ring" cx="${p.x}" cy="${p.y}" r="${big*1.5}"/>
     <circle class="core" cx="${p.x}" cy="${p.y}" r="${big*.78}"/>
-    <text class="lab" x="${p.x}" y="${ly}">${esc(c.label)}</text></g>`;
+    <text class="lab" x="${p.x}" y="${ly}">${esc(c.label)}</text>${i===0 ? `<circle class="beacon" cx="${p.x}" cy="${p.y}" r="3"/><text class="starttag" x="${p.x}" y="${ly-4}">start here</text>` : ''}</g>`;
   CH[i].col = col;
 });
 html += `<text class="names" x="50" y="44" text-anchor="middle">Alok <tspan class="amp">&amp;</tspan> Jenisha</text>
-  <text class="cname" x="50" y="113" text-anchor="middle">the Merii Parii constellation · first seen Nov 18, 2024</text>`;
+  <text class="ndate" x="50" y="51" text-anchor="middle">11 · 18 · 2024</text>
+  <text class="wtxt" x="50" y="60" text-anchor="middle">${'Our heart is whole now.'.split(' ').map((w,k) => `<tspan style="--d:${k*.35}s">${w} </tspan>`).join('')}</text>
+  <text class="wtxt" x="50" y="66" text-anchor="middle">${'And soon, so are we.'.split(' ').map((w,k) => `<tspan style="--d:${1.9 + k*.35}s">${w} </tspan>`).join('')}</text>
+  <text class="cname" x="50" y="113" text-anchor="middle">the Merii Parii constellation</text>`;
 $('svg').innerHTML = html;
+$('s0').classList.add('start');
 
 let seen = new Set();
 try { seen = new Set(JSON.parse(localStorage.getItem('oursky-seen3') || '[]')); } catch(e) {}
@@ -439,7 +455,7 @@ function reveal(){
     if(i>0 && !c.wait) $('l'+(i-1)).classList.add('drawn');
   }, 900 + i*step));
   setTimeout(() => { $('l'+(N-1)).classList.add('drawn'); $('l'+N).classList.add('drawn'); }, 900 + (N+1)*step);
-  setTimeout(() => document.querySelectorAll('.names,.cname').forEach(e => e.classList.add('on')), 1500 + (N+1)*step);
+  setTimeout(() => document.querySelectorAll('.names,.ndate,.cname').forEach(e => e.classList.add('on')), 1500 + (N+1)*step);
 }
 
 const tfmt = tz => new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date());
@@ -556,6 +572,7 @@ function fill(i){
   $('ccount').textContent = ph.length > 1 ? `${ph.length} photos · tap any to see it big` : (ph.length ? 'Tap to see it big' : '');
   $('prev').disabled = i === 0; $('next').disabled = i === N;
   $('sheet').classList.add('open'); $('shade').classList.add('on'); $('hint').style.opacity = 0;
+  if($('s0').classList.contains('start')){ $('s0').classList.remove('start'); $('hint').textContent = 'Tap any star'; }
   $('sheet').scrollTop = 0;
   $('dots').innerHTML = CH.map((_,k) => `<i class="${k===i?'on':''}"></i>`).join('');
   if(!c.wait) markSeen(i);
@@ -591,8 +608,9 @@ function makeWhole(anim){
 }
 function complete(){
   close();
-  setTimeout(() => { makeWhole(true); toast('Our heart is whole now. And soon, so are we.'); }, 650);
-  setTimeout(showPinky, 4400);
+  setTimeout(() => { makeWhole(true); }, 650);
+  setTimeout(() => document.querySelectorAll('.wtxt').forEach(e => e.classList.add('on')), 1900);
+  setTimeout(showPinky, 7600);
 }
 function showPinky(){
   const pk = $('pinky'), mine = $('pkher'); pk.classList.add('on'); pk.classList.remove('done');
@@ -612,7 +630,7 @@ function showPinky(){
   $('pkclose').onclick = () => pk.classList.remove('on');
 }
 function close(){
-  $('sheet').classList.remove('open'); $('shade').classList.remove('on');
+  $('sheet').classList.remove('open'); $('shade').classList.remove('on'); $('hint').style.opacity = 1;
 }
 CH.forEach((c,i) => {
   const s = $('s'+i);
