@@ -283,8 +283,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .pkcard{background:linear-gradient(180deg,#2b1468,#1a0d45);border-radius:26px;padding:22px 18px 18px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .pkcard h3{font-family:Kalam,cursive;font-size:30px;color:var(--pink);margin:0 0 4px;font-weight:700}
 #pkarea{position:relative;height:150px;margin:6px 0 4px;overflow:hidden}
-.hand{position:absolute;top:30px;width:46%;height:90px;touch-action:none}
-.hand svg{width:100%;height:100%;overflow:visible}
+.pkh{position:absolute;top:30px;width:46%;height:90px;touch-action:none}
+.pkh svg{width:100%;height:100%;overflow:visible}
 #pkhis{left:0}#pkher{right:0;cursor:grab;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
 #pkher:active{transition:none}
 .hn{position:absolute;left:0;bottom:-22px;font-size:14px;color:var(--soft);width:100%;text-align:center}
@@ -296,8 +296,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="pkcard">
     <h3>Pinky promise?</h3>
     <div id="pkarea">
-      <div class="hand" id="pkhis"><svg viewBox="0 0 170 90"><rect x="0" y="22" width="92" height="58" rx="26" fill="#c98d5e"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#b37a4f"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#b37a4f"/><path d="M78 30 C110 26 140 20 158 30 C166 35 162 48 152 46 C134 42 110 46 86 50Z" fill="#c98d5e"/></svg><span class="hn">Alok</span></div>
-      <div class="hand" id="pkher"><svg viewBox="0 0 170 90"><g transform="translate(170,0) scale(-1,1)"><rect x="0" y="22" width="92" height="58" rx="26" fill="#e0a982"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#cc9370"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#cc9370"/><path d="M78 44 C110 40 140 34 158 44 C166 49 162 62 152 60 C134 56 110 60 86 64Z" fill="#e0a982"/></g></svg><span class="hn">you</span></div>
+      <div class="pkh" id="pkhis"><svg viewBox="0 0 170 90"><rect x="0" y="22" width="92" height="58" rx="26" fill="#c98d5e"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#b37a4f"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#b37a4f"/><path d="M78 30 C110 26 140 20 158 30 C166 35 162 48 152 46 C134 42 110 46 86 50Z" fill="#c98d5e"/></svg><span class="hn">Alok</span></div>
+      <div class="pkh" id="pkher"><svg viewBox="0 0 170 90"><g transform="translate(170,0) scale(-1,1)"><rect x="0" y="22" width="92" height="58" rx="26" fill="#e0a982"/><rect x="20" y="40" width="70" height="10" rx="5" fill="#cc9370"/><rect x="20" y="58" width="70" height="10" rx="5" fill="#cc9370"/><path d="M78 44 C110 40 140 34 158 44 C166 49 162 62 152 60 C134 56 110 60 86 64Z" fill="#e0a982"/></g></svg><span class="hn">you</span></div>
     </div>
     <p id="pkmsg">Drag your pinky to mine</p>
     <button id="pkclose">Back to our sky</button>
@@ -438,7 +438,6 @@ function reveal(){
   }, 900 + i*step));
   setTimeout(() => { $('l'+(N-1)).classList.add('drawn'); $('l'+N).classList.add('drawn'); }, 900 + (N+1)*step);
   setTimeout(() => document.querySelectorAll('.names,.cname').forEach(e => e.classList.add('on')), 1500 + (N+1)*step);
-  if(whole) setTimeout(() => makeWhole(false), 1000 + (N+1)*step);
 }
 
 const tfmt = tz => new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date());
@@ -562,7 +561,6 @@ function fill(i){
   if(c.wait) setTimeout(() => burst(innerWidth/2, innerHeight*.6, 8), 600);
 }
 let whole = false;
-try { whole = localStorage.getItem('oursky-whole') === '1'; } catch(e) {}
 function bindHold(){
   const again = $('pinkyagain'); if(again) again.onclick = () => { close(); setTimeout(showPinky, 600); };
   const b = $('holdbtn'); if(!b) return;
@@ -584,7 +582,7 @@ function bindHold(){
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
 function makeWhole(anim){
-  whole = true; try { localStorage.setItem('oursky-whole','1'); } catch(e) {}
+  whole = true;
   $('s'+N).classList.add('whole'); $('l'+(N-1)).classList.add('whole'); $('l'+N).classList.add('whole');
   const lab = $('s'+N).querySelector('.lab'); if(lab) lab.textContent = 'Us';
   if(anim){ const r = $('s'+N).getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 14); }
