@@ -331,7 +331,7 @@ function closeGame(){
   $('game').classList.remove('on'); $('gcard').classList.remove('on'); state = 'idle';
   if(raf){ cancelAnimationFrame(raf); raf = null; }
 }
-$('gopen').addEventListener('click', openGame);
+window.openTrips = openGame;
 $('gclose').addEventListener('click', closeGame);
 $('gview').addEventListener('click', () => $('gview').classList.remove('on'));
 $('gmute').addEventListener('click', () => { muted = !muted; $('gmute').textContent = muted ? '🔇' : '🔊'; });
